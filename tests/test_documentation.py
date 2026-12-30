@@ -32,10 +32,11 @@ def test_agent_instruction_files_follow_the_two_file_model() -> None:
     """Keep the canonical generic file and repository-specific context in place."""
     generic_path = ROOT / "AGENTS.md"  # The test reads the canonical instruction copy.
     repository_path = ROOT / ".github" / "copilot-instructions.md"  # The test reads local guidance.
-    generic_hash = hashlib.sha256(generic_path.read_bytes()).hexdigest()  # Detect drift in the generic file.
+    generic_text = generic_path.read_text(encoding="utf-8")  # Normalize line endings across operating systems.
+    generic_hash = hashlib.sha256(generic_text.encode("utf-8")).hexdigest()  # Detect drift in the generic file.
     repository_text = repository_path.read_text(encoding="utf-8")  # The text check verifies the Spec Kit pointer.
-    canonical_hash = "95fa4c5f2b6052fd7cc518af3745e7a5bbab015f19248fef5b8c02331b25a678"  # The expected source digest.
-    assert generic_hash == canonical_hash  # Keep the generic copy byte-identical.
+    canonical_hash = "db663ecdfa28bd6000ca3c658bff22543791c15d3b59a3642ae181dc7c4e6d43"  # The expected source digest.
+    assert generic_hash == canonical_hash  # Keep the generic copy content canonical across line endings.
     assert "MistCircuitStats only" in repository_text  # Keep this file limited to local rules.
     assert ".specify/memory/constitution.md" in repository_text  # The file must name the Spec Kit context.
     assert "agents.md" not in {path.name for path in ROOT.iterdir()}  # Keep lowercase duplicate files retired.
